@@ -212,6 +212,17 @@ interface lc_ctrl_if #(
   endfunction
 
   `ASSERT(StrapEnHigh_A, strap_en_override_o |=> strap_en_override_o, clk, !rst_n)
+  `ASSERT(HwDebugEnOffOnlyOnClr_A,
+      $past(lc_hw_debug_en_o) == On && lc_hw_debug_en_o != On
+      |->
+      lc_hw_debug_clr_o == On && $past(lc_hw_debug_clr_o) == Off,
+      clk, !rst_n)
+  `ASSERT(HwDebugEnOnClrOff_A,
+      lc_hw_debug_en_o == On |-> lc_hw_debug_clr_o == Off,
+      clk, !rst_n)
+  `COVER(HwDebugEnLeavesOn_C,
+      $past(lc_hw_debug_en_o) == On && lc_hw_debug_en_o != On,
+      clk, !rst_n)
 endinterface
 
 `undef LC_CTRL_FSM_PATH
