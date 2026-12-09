@@ -212,6 +212,13 @@ interface lc_ctrl_if #(
   endfunction
 
   `ASSERT(StrapEnHigh_A, strap_en_override_o |=> strap_en_override_o, clk, !rst_n)
+
+  `ASSERT(HwDebugClrSticky_A,
+      lc_hw_debug_clr_o == On |=> lc_hw_debug_clr_o == On,
+      clk, !rst_n)
+  `ASSERT(HwDebugClrOnEsc_A,
+      lc_escalate_en_o == On |-> lc_hw_debug_clr_o == On,
+      clk, !rst_n)
   `ASSERT(HwDebugEnOffOnlyOnClr_A,
       $past(lc_hw_debug_en_o) == On && lc_hw_debug_en_o != On
       |->
