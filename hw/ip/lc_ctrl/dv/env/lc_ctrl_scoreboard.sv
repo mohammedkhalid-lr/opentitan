@@ -258,6 +258,8 @@ class lc_ctrl_scoreboard extends cip_base_scoreboard #(
     `DV_CHECK_EQ(cfg.lc_ctrl_vif.lc_creator_seed_sw_rw_en_o, exp_o.lc_creator_seed_sw_rw_en_o, msg)
     `DV_CHECK_EQ(cfg.lc_ctrl_vif.clk_byp_req_o, exp_clk_byp_req, msg)
     `DV_CHECK_EQ(cfg.lc_ctrl_vif.keymgr_div_o, exp_div_o, msg)
+    `DV_CHECK_EQ(cfg.lc_ctrl_vif.lc_hw_debug_clr_o, exp_o.lc_hw_debug_clr_o, msg)
+    `DV_CHECK_EQ(cfg.lc_ctrl_vif.lc_raw_test_rma_o, exp_o.lc_raw_test_rma_o, msg)
   endfunction
 
   virtual task process_tl_access(tl_seq_item item, tl_channels_e channel, string ral_name);
@@ -410,8 +412,10 @@ class lc_ctrl_scoreboard extends cip_base_scoreboard #(
         exp.lc_escalate_en_o = lc_ctrl_pkg::On;
       end
 
-      // when lc successfully req a transition, all outputs are turned off.
+      // when lc successfully req a transition, all outputs are turned off
+      // and lc_hw_debug_clr_o is On
       if (ral.status.transition_successful.get()) begin
+        exp.lc_hw_debug_clr_o = lc_ctrl_pkg::On;
         fork
           begin
             // Wait for escalate to be recognise
