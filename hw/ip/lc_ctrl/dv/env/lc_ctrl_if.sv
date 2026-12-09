@@ -227,6 +227,15 @@ interface lc_ctrl_if #(
   `ASSERT(HwDebugEnOnClrOff_A,
       lc_hw_debug_en_o == On |-> lc_hw_debug_clr_o == Off,
       clk, !rst_n)
+  `ASSERT(HwDebugEnOffAfterClr_A,
+      $past(lc_hw_debug_clr_o) == Off && lc_hw_debug_clr_o != Off
+      |->
+      always (lc_hw_debug_en_o != On),
+      clk, !rst_n)
+  `COVER(HwDebugEnOnBeforeClr_C,
+      $past(lc_hw_debug_clr_o) == Off && lc_hw_debug_clr_o != Off &&
+      $past(lc_hw_debug_en_o) == On,
+      clk, !rst_n)
   `COVER(HwDebugEnLeavesOn_C,
       $past(lc_hw_debug_en_o) == On && lc_hw_debug_en_o != On,
       clk, !rst_n)
